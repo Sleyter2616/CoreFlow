@@ -11,13 +11,13 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "npm run seed",
-    "seed": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/seed.ts",
+    "seed": "ts-node -P tsconfig.scripts.json prisma/seed.ts",
     "seed:prod": "ts-node scripts/seed-prod.ts",
     "predev": "npm run prisma:generate",
     "prebuild": "npm run prisma:generate",
     "typecheck": "tsc --noEmit",
     "test:offline": "node scripts/test-offline.mjs",
-    "setup:offline": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/setup-offline.ts && npm run prisma:generate && npm run seed"
+    "setup:offline": "ts-node -P tsconfig.scripts.json scripts/setup-offline.ts && npm run prisma:generate && npm run seed"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.7.4",
