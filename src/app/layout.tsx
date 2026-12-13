@@ -8,8 +8,8 @@ import { getServerSession } from 'next-auth'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'CoreFlow - AI-Powered Fitness Platform',
-  description: 'Personalized workout plans powered by AI',
+  title: 'CoreFlow | Workout Planning and Progress Tracking',
+  description: 'Plan workouts around your goals and equipment, track progress, and review personal records.',
 }
 
 export default async function RootLayout({

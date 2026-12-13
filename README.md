@@ -1,10 +1,10 @@
-# CoreFlow - AI-Powered Fitness Platform
+# CoreFlow
 
-CoreFlow is a modern fitness platform that leverages artificial intelligence to provide personalized workout plans and comprehensive progress tracking tools.
+CoreFlow builds workouts from your training goal, available equipment, focus areas, and session length. It tracks completed workouts and personal records over time.
 
 ## Features
 
-- 🤖 AI-Generated Workout Plans
+- 🏋️ Rule-based workout planning
 - 📊 Progress Tracking
 - 💳 Subscription Management
 - 📱 Responsive Design
@@ -14,7 +14,7 @@ CoreFlow is a modern fitness platform that leverages artificial intelligence to 
 ## Tech Stack
 
 - **Frontend:**
-  - Next.js 14 (App Router)
+  - Next.js 15 (App Router)
   - TypeScript
   - Tailwind CSS
   - React Query
@@ -23,7 +23,6 @@ CoreFlow is a modern fitness platform that leverages artificial intelligence to 
   - Next.js API Routes
   - Prisma ORM
   - PostgreSQL
-  - OpenAI API
 
 - **Authentication & Payments:**
   - NextAuth.js
@@ -59,7 +58,6 @@ DATABASE_URL="postgresql://..."
 NEXTAUTH_SECRET="your-secret"
 STRIPE_SECRET_KEY="sk_test_..."
 STRIPE_PUBLISHABLE_KEY="pk_test_..."
-OPENAI_API_KEY="sk-..."
 ```
 
 ## Project Structure
@@ -75,10 +73,10 @@ src/
 
 ## API Routes
 
-- `POST /api/generate-workout` - Generate personalized workout plans
-- `GET/POST /api/progress` - Track user progress
-- `POST /api/subscribe` - Handle subscription management
+- `POST /api/workouts/generate` - Build a workout using exercise filters and goal-specific rules for sets and reps
+- `GET /api/progress` - View progress over time
+- `GET/POST /api/subscription` - Handle subscription management
 
 ## License
 
-MIT
+[MIT](LICENSE)

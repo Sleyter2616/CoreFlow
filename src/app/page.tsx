@@ -8,13 +8,13 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
           <div className="text-center">
             <h1 className="text-4xl tracking-tight font-extrabold text-white sm:text-5xl md:text-6xl">
-              <span className="block">Transform Your Fitness Journey with</span>
+              <span className="block">Plan your workouts.</span>
               <span className="block bg-gradient-to-r from-primary-400 to-primary-600 text-transparent bg-clip-text">
-                AI-Powered Workouts
+                Track your progress.
               </span>
             </h1>
             <p className="mt-3 max-w-md mx-auto text-base text-gray-400 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
-              Get personalized workout plans, track your progress, and achieve your fitness goals with CoreFlow's advanced AI technology.
+              Choose your training goal, equipment, and available time. CoreFlow builds a workout with exercises, sets, and reps.
             </p>
             <div className="mt-5 max-w-md mx-auto sm:flex sm:justify-center md:mt-8">
               <div className="rounded-md shadow">
@@ -49,7 +49,7 @@ export default function Home() {
 
           <div className="mt-16">
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {/* AI Workouts */}
+              {/* Workout Planning */}
               <div className="pt-6">
                 <div className="flow-root bg-background rounded-lg px-6 pb-8">
                   <div className="-mt-6">
@@ -63,9 +63,9 @@ export default function Home() {
                         />
                       </svg>
                     </div>
-                    <h3 className="mt-8 text-lg font-medium text-white tracking-tight">AI-Powered Workouts</h3>
+                    <h3 className="mt-8 text-lg font-medium text-white tracking-tight">Workout Planning</h3>
                     <p className="mt-5 text-base text-gray-400">
-                      Get personalized workout plans tailored to your goals, fitness level, and available equipment.
+                      Pick the muscle groups you want to train and get exercises that match your equipment.
                     </p>
                   </div>
                 </div>

@@ -2,6 +2,7 @@
   "name": "coreflow",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -37,7 +38,6 @@
     "lucide-react": "^0.302.0",
     "next": "^15.1.2",
     "next-auth": "^4.24.5",
-    "openai": "^4.20.1",
     "prisma": "^5.7.0",
     "react": "^18",
     "react-dom": "^18",
