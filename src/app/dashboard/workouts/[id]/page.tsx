@@ -68,10 +68,10 @@ export default async function WorkoutPage({ params }: PageProps) {
   }
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="space-y-8 sm:p-6">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
             <Link href="/dashboard/workouts">
               <Button variant="ghost" size="sm">
                 <ArrowLeft className="h-4 w-4 mr-2" />
@@ -119,7 +119,7 @@ export default async function WorkoutPage({ params }: PageProps) {
         <div className="grid gap-4">
           {workout.exercises.map((exercise, index) => (
             <Card key={exercise.id} className="p-6">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center space-x-2">
                     <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-medium">
@@ -133,9 +133,9 @@ export default async function WorkoutPage({ params }: PageProps) {
                 </div>
                 <div className="text-right">
                   <div className="font-medium">
-                    {exercise.sets} sets × {exercise.reps} reps
+                    {exercise.duration ? Math.round(exercise.duration / 60) + ' min' : exercise.sets + ' sets × ' + exercise.reps + ' reps'}
                   </div>
-                  {exercise.weight && (
+                  {exercise.weight != null && exercise.weight > 0 && (
                     <div className="text-sm text-muted-foreground">
                       {exercise.weight} lbs
                     </div>

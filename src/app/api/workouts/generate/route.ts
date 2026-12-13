@@ -2,19 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
-
-interface ExerciseTemplate {
-  type: string;
-  count: number;
-  intensity?: number;
-  restPeriod?: number;
-}
-
-interface WorkoutTemplate {
-  duration: number;
-  calories: number;
-  exercises: ExerciseTemplate[];
-}
+import type { Exercise } from "@prisma/client";
 
 interface FitnessProfile {
   type: string;
@@ -38,7 +26,7 @@ function calculateWeight(max: number | undefined, percentageOfMax: number): numb
 }
 
 // Helper function to determine sets and reps based on fitness goal
-function getSetsAndReps(goal: string, exerciseType: string) {
+function getSetsAndReps(goal: string) {
   switch (goal) {
     case "build_muscle":
       return { sets: 4, reps: 8, intensity: 0.75 }; // 75% of max, 4x8
@@ -53,55 +41,35 @@ function getSetsAndReps(goal: string, exerciseType: string) {
   }
 }
 
-function getExercisesByMuscleGroup(exercises: any[], muscleGroup: string, equipment: string[], count: number) {
-  return exercises
-    .filter(
-      (exercise) =>
-        exercise.muscle.includes(muscleGroup) &&
-        exercise.equipment.some((eq: string) => equipment.includes(eq))
-    )
-    .slice(0, count);
-}
-
-function generateWorkoutPlan(profile: FitnessProfile, exercises: any[]) {
+function generateWorkoutPlan(profile: FitnessProfile, exercises: Exercise[]) {
   const { fitnessGoal, focusAreas, equipment, timeAvailable, experienceLevel } = profile;
 
   // Determine exercise distribution based on focus areas
-  const exercisesPerArea = Math.floor(timeAvailable / (focusAreas.length * 10));
-  let workoutExercises = [];
+  const exercisesPerArea = Math.max(1, Math.floor(timeAvailable / (focusAreas.length * 10)));
+  const used = new Set<string>();
+  const workoutExercises = [];
   let order = 1;
 
   // Generate exercises for each focus area
   for (const area of focusAreas) {
-    const areaExercises = getExercisesByMuscleGroup(
-      exercises,
-      area,
-      equipment,
-      exercisesPerArea
-    );
+    const areaExercises = exercises.filter(exercise =>
+      !used.has(exercise.id) && exercise.muscle.includes(area) &&
+      exercise.equipment.every(item => equipment.includes(item))
+    ).slice(0, exercisesPerArea);
 
     for (const exercise of areaExercises) {
-      const { sets, reps, intensity } = getSetsAndReps(fitnessGoal, exercise.type);
+      used.add(exercise.id);
+      const { sets, reps, intensity } = getSetsAndReps(fitnessGoal);
       
-      // Calculate weight based on relevant max
-      let weight = 0;
-      if (exercise.name.toLowerCase().includes("bench")) {
-        weight = calculateWeight(profile.currentBenchPress, intensity);
-      } else if (exercise.name.toLowerCase().includes("squat")) {
-        weight = calculateWeight(profile.currentSquat, intensity);
-      } else if (exercise.name.toLowerCase().includes("deadlift")) {
-        weight = calculateWeight(profile.currentDeadlift, intensity);
-      } else {
-        // For other exercises, use a percentage of the closest related lift
-        weight = calculateWeight(
-          Math.min(
-            profile.currentBenchPress || 999999,
-            profile.currentSquat || 999999,
-            profile.currentDeadlift || 999999
-          ) * 0.6,
-          intensity
-        );
+      // A missing lift is not a weight. Leave unmatched exercises unloaded.
+      const name = exercise.name.toLowerCase();
+      let max: number | undefined;
+      if (!exercise.equipment.includes("none")) {
+        if (name.includes("bench")) max = profile.currentBenchPress;
+        else if (name.includes("squat")) max = profile.currentSquat;
+        else if (name.includes("deadlift")) max = profile.currentDeadlift;
       }
+      const weight = max && max > 0 ? calculateWeight(max, intensity) : null;
 
       workoutExercises.push({
         exerciseId: exercise.id,
@@ -132,6 +100,11 @@ export async function POST(request: Request) {
   try {
     const profile: FitnessProfile = await request.json();
 
+    if (!Array.isArray(profile.equipment) || !profile.equipment.length ||
+        !Array.isArray(profile.focusAreas) || !profile.focusAreas.length) {
+      return new NextResponse("Select equipment and at least one focus area.", { status: 422 });
+    }
+
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
       select: { id: true },
@@ -143,6 +116,7 @@ export async function POST(request: Request) {
 
     // Get available exercises
     const exercises = await prisma.exercise.findMany({
+      orderBy: { id: "asc" },
       where: {
         equipment: {
           hasSome: profile.equipment,
@@ -150,12 +124,10 @@ export async function POST(request: Request) {
       },
     });
 
-    if (exercises.length === 0) {
-      return new NextResponse("No exercises found for the given equipment", { status: 404 });
-    }
-
-    // Generate workout plan
     const workoutPlan = generateWorkoutPlan(profile, exercises);
+    if (!workoutPlan.exercises.length) {
+      return new NextResponse("No exercises match. Change the equipment or focus areas.", { status: 422 });
+    }
 
     // Create the workout
     const workout = await prisma.workout.create({

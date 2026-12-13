@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
-import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -41,12 +40,13 @@ const initialProfile: FitnessProfile = {
   workoutFrequency: 3,
   experienceLevel: "intermediate",
   injuries: "",
-  equipment: ["barbell", "dumbbell"],
+  equipment: ["barbell", "dumbbells"],
   focusAreas: ["chest", "back"],
   timeAvailable: 45,
 };
 
 const equipmentOptions = [
+  { id: 'none', label: 'Bodyweight' },
   { id: 'dumbbells', label: 'Dumbbells' },
   { id: 'barbell', label: 'Barbell' },
   { id: 'pull_up_bar', label: 'Pull-up Bar' },
@@ -59,10 +59,10 @@ const equipmentOptions = [
 ];
 
 const fitnessGoals = [
-  { value: 'strength', label: 'Build Strength' },
-  { value: 'muscle', label: 'Build Muscle' },
-  { value: 'endurance', label: 'Improve Endurance' },
-  { value: 'weight_loss', label: 'Weight Loss' },
+  { value: 'increase_strength', label: 'Build Strength' },
+  { value: 'build_muscle', label: 'Build Muscle' },
+  { value: 'improve_endurance', label: 'Improve Endurance' },
+  { value: 'lose_weight', label: 'Weight Loss' },
   { value: 'general_fitness', label: 'General Fitness' },
 ];
 
@@ -76,6 +76,7 @@ export default function NewWorkoutPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
   const [profile, setProfile] = useState<FitnessProfile>(initialProfile);
 
   const updateProfile = (key: keyof FitnessProfile, value: any) => {
@@ -83,6 +84,11 @@ export default function NewWorkoutPage() {
   };
 
   const generateWorkout = async () => {
+    setError("");
+    if (!profile.equipment.length || !profile.focusAreas.length) {
+      setError("Select equipment or bodyweight and at least one focus area.");
+      return;
+    }
     setIsLoading(true);
     try {
       const response = await fetch("/api/workouts/generate", {
@@ -94,13 +100,14 @@ export default function NewWorkoutPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to generate workout");
+        setError(response.status === 422 ? await response.text() : "Could not save the workout. Check your session and try again.");
+        return;
       }
 
       const workout = await response.json();
       router.push(`/dashboard/workouts/${workout.id}`);
-    } catch (error) {
-      console.error("Error generating workout:", error);
+    } catch {
+      setError("Could not reach CoreFlow. Check the local server.");
     } finally {
       setIsLoading(false);
     }
@@ -311,11 +318,11 @@ export default function NewWorkoutPage() {
         </div>
 
         <div className="space-y-4">
-          <Label>Any injuries or areas to avoid?</Label>
+          <Label>Notes (fictional data only, not used to select exercises)</Label>
           <Textarea
             value={profile.injuries}
             onChange={(e) => updateProfile("injuries", e.target.value)}
-            placeholder="e.g., Lower back injury, shoulder pain..."
+            placeholder="Optional demo note"
           />
         </div>
 
@@ -412,6 +419,7 @@ export default function NewWorkoutPage() {
       </div>
 
       <Card className="p-6">
+        {error && <p role="alert" className="mb-4 text-red-400">{error}</p>}
         {step === 1 && renderStep1()}
         {step === 2 && renderStep2()}
         {step === 3 && renderStep3()}

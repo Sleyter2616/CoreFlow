@@ -77,12 +77,12 @@ export default function ProgressPage() {
   }
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="space-y-8 sm:p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Progress Tracking</h1>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <Card className="p-4">
           <h3 className="text-sm font-medium text-muted-foreground">Total Workouts</h3>
           <p className="text-2xl font-bold">{summary.totalWorkouts}</p>
@@ -110,7 +110,7 @@ export default function ProgressPage() {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList>
+        <TabsList className="h-auto max-w-full flex-wrap justify-start">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="workouts">Workouts</TabsTrigger>
           <TabsTrigger value="duration">Duration</TabsTrigger>
@@ -120,7 +120,7 @@ export default function ProgressPage() {
 
         <TabsContent value="overview" className="space-y-4">
           <Card className="p-6">
-            <div className="flex items-center justify-between mb-4">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xl font-semibold">Overview</h2>
               <select
                 value={timeframe}

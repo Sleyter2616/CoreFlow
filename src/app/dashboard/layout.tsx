@@ -67,6 +67,7 @@ export default function DashboardLayout({
               {navigation.map((item) => (
                 <Link
                   key={item.name}
+                  onClick={() => setSidebarOpen(false)}
                   href={item.href}
                   className={`group flex items-center rounded-md px-2 py-2 text-sm font-medium ${
                     pathname === item.href
@@ -84,7 +85,7 @@ export default function DashboardLayout({
       </div>
 
       {/* Static sidebar for desktop */}
-      <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
+      <div className="hidden lg:fixed lg:top-16 lg:bottom-0 lg:flex lg:w-64 lg:flex-col">
         <nav className="flex flex-1 flex-col bg-background-secondary">
           <div className="flex flex-1 flex-col overflow-y-auto pt-5 pb-4">
             <div className="flex flex-shrink-0 items-center px-4">
@@ -94,6 +95,7 @@ export default function DashboardLayout({
               {navigation.map((item) => (
                 <Link
                   key={item.name}
+                  onClick={() => setSidebarOpen(false)}
                   href={item.href}
                   className={`group flex items-center rounded-md px-2 py-2 text-sm font-medium ${
                     pathname === item.href
@@ -111,7 +113,7 @@ export default function DashboardLayout({
       </div>
 
       {/* Main content */}
-      <div className="flex flex-1 flex-col lg:pl-64">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         <div className="sticky top-0 z-10 flex h-16 flex-shrink-0 bg-background-secondary lg:hidden">
           <button
             type="button"

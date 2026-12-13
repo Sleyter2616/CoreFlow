@@ -74,8 +74,8 @@ export default async function WorkoutsPage() {
   const { workouts, stats } = data;
 
   return (
-    <div className="p-6 space-y-8">
-      <div className="flex justify-between items-center">
+    <div className="space-y-8 sm:p-6">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold">Your Workouts</h1>
           <p className="text-muted-foreground mt-1">Track and manage your fitness journey</p>

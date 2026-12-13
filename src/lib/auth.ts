@@ -4,6 +4,7 @@ import GoogleProvider from "next-auth/providers/google"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "./prisma"
 import bcrypt from "bcryptjs"
+import { googleEnabled } from "./offline"
 
 declare module "next-auth" {
   interface Session {
@@ -32,10 +33,10 @@ export const authOptions: NextAuthOptions = {
     signIn: "/login",
   },
   providers: [
-    GoogleProvider({
+    ...(googleEnabled ? [GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
+    })] : []),
     CredentialsProvider({
       name: "credentials",
       credentials: {
@@ -80,7 +81,11 @@ export const authOptions: NextAuthOptions = {
       }
       return session
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, trigger }) {
+      if (trigger === "update" && token.email) {
+        const profile = await prisma.user.findUnique({ where: { email: token.email }, select: { name: true } })
+        if (profile) token.name = profile.name
+      }
       if (user) {
         // This will only be executed when the user logs in
         token.id = user.id

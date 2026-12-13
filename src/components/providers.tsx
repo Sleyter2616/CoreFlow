@@ -1,5 +1,6 @@
 'use client'
 
+import { Toaster } from 'sonner'
 import { SessionProvider } from 'next-auth/react'
 import { ThemeProvider } from '@/components/theme-provider'
 
@@ -14,6 +15,7 @@ export function Providers({
     <SessionProvider session={session}>
       <ThemeProvider>
         {children}
+        <Toaster />
       </ThemeProvider>
     </SessionProvider>
   )

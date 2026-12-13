@@ -4,7 +4,13 @@ import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
-export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
+interface AuthFormProps {
+  mode: 'signin' | 'signup'
+  googleEnabled: boolean
+  offline?: boolean
+}
+
+export function AuthForm({ mode, googleEnabled, offline }: AuthFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -28,8 +34,8 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
         }
         
         if (result?.ok) {
-          router.push('/dashboard')
-          router.refresh()
+          // Discard routes prefetched before the session cookie was set.
+          window.location.assign('/dashboard')
         }
       } else {
         // Mock successful sign up for now
@@ -48,7 +54,13 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
             {mode === 'signin' ? 'Sign in to your account' : 'Create your account'}
           </h2>
         </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+        {offline && (
+          <p className="text-sm text-center text-gray-300">
+            Local demo only. Sign in with <strong>demo@example.test</strong> and <strong>demo-only</strong>.
+            Use fictional data throughout.
+          </p>
+        )}
+        <form method="post" className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
               <label htmlFor="email" className="sr-only">
@@ -60,7 +72,7 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
                 type="email"
                 autoComplete="email"
                 required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 bg-white placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -76,7 +88,7 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
                 type="password"
                 autoComplete="current-password"
                 required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 bg-white placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -85,20 +97,20 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
           </div>
 
           {error && (
-            <div className="text-red-500 text-sm text-center">{error}</div>
+            <div role="alert" className="text-red-500 text-sm text-center">{error}</div>
           )}
 
           <div>
             <button
               type="submit"
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary-500 hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
             >
               {mode === 'signin' ? 'Sign in' : 'Sign up'}
             </button>
           </div>
         </form>
 
-        <div className="mt-6">
+        {googleEnabled && <div className="mt-6">
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-700" />
@@ -125,7 +137,7 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
               Google
             </button>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   )

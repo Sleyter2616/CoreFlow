@@ -1,142 +1,77 @@
-const { PrismaClient } = require('@prisma/client')
-const bcrypt = require('bcryptjs')
+import 'dotenv/config'
+import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { hash } from 'bcryptjs'
+import { localDatabaseUrl } from '../src/lib/database'
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: localDatabaseUrl() }),
+})
 
-async function main() {
-  // Delete all existing data
-  await prisma.workoutExercise.deleteMany({})
-  await prisma.workout.deleteMany({})
-  await prisma.subscription.deleteMany({})
-  await prisma.exercise.deleteMany({})
-  await prisma.user.deleteMany({})
+const exercises = [
+  { id: 'pushups', name: 'Push-ups', muscle: ['chest', 'arms'], equipment: ['none'] },
+  { id: 'squats', name: 'Squats', muscle: ['legs'], equipment: ['none'] },
+  { id: 'running', name: 'Running', muscle: ['cardio'], equipment: ['none'] },
+  { id: 'plank', name: 'Plank', muscle: ['core'], equipment: ['none'] },
+  { id: 'floor-press', name: 'Dumbbell Floor Press', muscle: ['chest'], equipment: ['dumbbells'] },
+  { id: 'barbell-row', name: 'Barbell Row', muscle: ['back'], equipment: ['barbell'] },
+  { id: 'dumbbell-row', name: 'Dumbbell Row', muscle: ['back'], equipment: ['dumbbells'] },
+  { id: 'bench-press', name: 'Barbell Bench Press', muscle: ['chest'], equipment: ['barbell', 'bench'] },
+  { id: 'press', name: 'Overhead Press', muscle: ['shoulders'], equipment: ['barbell'] },
+  { id: 'goblet-squat', name: 'Goblet Squat', muscle: ['legs'], equipment: ['kettlebells'] },
+  { id: 'pull-up', name: 'Pull-up', muscle: ['back'], equipment: ['pull_up_bar'] },
+  { id: 'band-curl', name: 'Band Curl', muscle: ['arms'], equipment: ['resistance_bands'] },
+]
 
-  // Create exercises
-  const pushups = await prisma.exercise.create({
-    data: {
-      id: 'pushups',
-      name: 'Push-ups',
-      description: 'Classic bodyweight exercise for chest and triceps',
-      type: 'strength',
-      muscle: ['chest', 'triceps', 'shoulders'],
-      equipment: ['none'],
-      difficulty: 'beginner'
-    }
+async function seed() {
+  const password = await hash('demo-only', 10)
+  await prisma.$transaction(async tx => {
+    await tx.exercise.createMany({
+      data: exercises.map(exercise => ({
+        ...exercise,
+        type: exercise.id === 'running' ? 'cardio' : 'strength',
+        difficulty: 'beginner',
+      })),
+      skipDuplicates: true,
+    })
+    const email = 'demo@example.test'
+    if (await tx.user.findUnique({ where: { email } })) return
+    await tx.user.create({
+      data: {
+        email,
+        password,
+        name: 'Demo Athlete',
+        fitnessLevel: 'intermediate',
+        subscription: { create: { plan: 'free', status: 'active' } },
+        workouts: {
+          create: [
+            {
+              name: 'Full Body Workout', duration: 45, calories: 300,
+              type: 'strength', difficulty: 'intermediate',
+              exercises: {
+                create: [
+                  { exerciseId: 'pushups', sets: 3, reps: 12, order: 1 },
+                  { exerciseId: 'squats', sets: 4, reps: 10, order: 2 },
+                ],
+              },
+            },
+            {
+              name: 'Morning Run', duration: 30, calories: 250,
+              type: 'cardio', difficulty: 'beginner',
+              exercises: { create: { exerciseId: 'running', sets: 1, duration: 1800, order: 1 } },
+            },
+          ],
+        },
+        personalRecords: {
+          create: { exerciseId: 'pushups', type: 'maxReps', value: 12, unit: 'reps', date: new Date() },
+        },
+      },
+    })
   })
-
-  const squats = await prisma.exercise.create({
-    data: {
-      id: 'squats',
-      name: 'Squats',
-      description: 'Fundamental lower body exercise',
-      type: 'strength',
-      muscle: ['quadriceps', 'hamstrings', 'glutes'],
-      equipment: ['none'],
-      difficulty: 'beginner'
-    }
-  })
-
-  const running = await prisma.exercise.create({
-    data: {
-      id: 'running',
-      name: 'Running',
-      description: 'Cardiovascular exercise',
-      type: 'cardio',
-      muscle: ['legs', 'core'],
-      equipment: ['none'],
-      difficulty: 'beginner'
-    }
-  })
-
-  // Create a test user with a specific email
-  const hashedPassword = await bcrypt.hash('password123', 10)
-  const user = await prisma.user.create({
-    data: {
-      email: 'test@example.com',
-      name: 'Test User',
-      password: hashedPassword,
-      height: 175, // cm
-      weight: 70, // kg
-      dateOfBirth: new Date('1990-01-01'),
-      gender: 'male',
-      fitnessLevel: 'intermediate',
-      subscription: {
-        create: {
-          plan: 'free',
-          status: 'active',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        }
-      }
-    }
-  })
-
-  // Create some test workouts
-  const workout1 = await prisma.workout.create({
-    data: {
-      userId: user.id,
-      type: 'strength',
-      difficulty: 'intermediate',
-      name: 'Full Body Workout',
-      duration: 45,
-      calories: 300,
-      exercises: {
-        create: [
-          {
-            exerciseId: pushups.id,
-            sets: 3,
-            reps: 12,
-            weight: 0,
-            duration: 0,
-            notes: 'Keep core tight',
-            order: 1
-          },
-          {
-            exerciseId: squats.id,
-            sets: 4,
-            reps: 10,
-            weight: 20,
-            duration: 0,
-            notes: 'Focus on form',
-            order: 2
-          }
-        ]
-      }
-    }
-  })
-
-  const workout2 = await prisma.workout.create({
-    data: {
-      userId: user.id,
-      type: 'cardio',
-      difficulty: 'beginner',
-      name: 'Morning Run',
-      duration: 30,
-      calories: 250,
-      exercises: {
-        create: [
-          {
-            exerciseId: running.id,
-            sets: 1,
-            reps: 1,
-            weight: 0,
-            duration: 30,
-            notes: 'Steady pace',
-            order: 1
-          }
-        ]
-      }
-    }
-  })
-
-  console.log('Database has been seeded with test data')
+  console.log('Local demo ready. Existing workouts and settings were preserved.')
 }
 
-main()
-  .catch((e) => {
-    console.error(e)
-    process.exit(1)
-  })
-  .finally(async () => {
-    await prisma.$disconnect()
-  })
+seed().catch(error => {
+  console.error(error.message)
+  process.exitCode = 1
+}).finally(() => prisma.$disconnect())

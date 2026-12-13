@@ -28,6 +28,7 @@ interface UserSettings {
 export default function SettingsPage() {
   const { data: session, update: updateSession } = useSession();
   const [isLoading, setIsLoading] = useState(false);
+  const [loadState, setLoadState] = useState<"loading" | "failed" | "ready">("loading");
   const [settings, setSettings] = useState<UserSettings>({
     name: session?.user?.name || '',
     height: 0,
@@ -47,15 +48,12 @@ export default function SettingsPage() {
     const fetchSettings = async () => {
       try {
         const response = await fetch('/api/settings');
-        if (response.ok) {
-          const data = await response.json();
-          setSettings(prev => ({
-            ...prev,
-            ...data,
-          }));
-        }
+        if (!response.ok) throw new Error("Could not load settings");
+        const data = await response.json();
+        setSettings(prev => ({ ...prev, ...data }));
+        setLoadState("ready");
       } catch (error) {
-        console.error('Error fetching settings:', error);
+        setLoadState("failed");
       }
     };
 
@@ -99,14 +97,17 @@ export default function SettingsPage() {
     }
   };
 
+  if (loadState === "failed") return <p role="alert" className="p-6">Could not load settings. Reload to try again.</p>;
+  if (loadState === "loading") return <p className="p-6">Loading settings…</p>;
+
   return (
-    <div className="p-6 space-y-8">
+    <div className="space-y-8 sm:p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Settings</h1>
       </div>
 
       <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList>
+        <TabsList className="h-auto max-w-full flex-wrap justify-start">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="preferences">Preferences</TabsTrigger>
@@ -291,7 +292,7 @@ export default function SettingsPage() {
                       Priority support
                     </li>
                   </ul>
-                  <Button className="w-full mt-4">Upgrade to Pro</Button>
+                  <Button className="w-full mt-4" disabled>Demo only</Button>
                 </Card>
                 <Card className="p-6">
                   <h3 className="font-semibold">Elite Plan</h3>
@@ -310,7 +311,7 @@ export default function SettingsPage() {
                       Custom meal plans
                     </li>
                   </ul>
-                  <Button className="w-full mt-4">Upgrade to Elite</Button>
+                  <Button className="w-full mt-4" disabled>Demo only</Button>
                 </Card>
               </div>
             </div>

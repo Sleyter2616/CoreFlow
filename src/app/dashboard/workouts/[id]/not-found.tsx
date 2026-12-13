@@ -7,7 +7,7 @@ export default function WorkoutNotFound() {
     <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center">
       <h1 className="text-3xl font-bold mb-2">Workout Not Found</h1>
       <p className="text-muted-foreground mb-6">
-        The workout you're looking for doesn't exist or you don't have permission to view it.
+        This workout is unavailable for your account.
       </p>
       <Link href="/dashboard/workouts">
         <Button>
